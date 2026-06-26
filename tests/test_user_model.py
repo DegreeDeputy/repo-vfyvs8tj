@@ -78,10 +78,10 @@ class TestUserRoles:
         user.add_role("editor")
         assert user.roles.count("editor") == 1
 
-    def test_add_empty_role(self):
+    def test_add_empty_role_raises(self):
         user = User(username="user", email="u@e.com")
-        user.add_role("")
-        assert "" not in user.roles
+        with pytest.raises(ValueError, match="Cannot add an empty string"):
+            user.add_role("")
 
     def test_remove_role(self):
         user = User(username="user", email="u@e.com", roles=["admin", "editor"])

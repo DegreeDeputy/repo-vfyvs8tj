@@ -35,13 +35,21 @@ class UserService(BaseService[User]):
         return self._get_all()
 
     def update_user(self, username: str, **kwargs) -> Optional[User]:
-        """Update user attributes."""
+        """Update user attributes.
+
+        Raises:
+            ValueError: If any key in kwargs is not a valid User attribute.
+        """
         user = self._get(username)
         if user is None:
             return None
+        invalid_keys = [key for key in kwargs if not hasattr(user, key)]
+        if invalid_keys:
+            raise ValueError(
+                f"Invalid user attribute(s): {', '.join(invalid_keys)}"
+            )
         for key, value in kwargs.items():
-            if hasattr(user, key):
-                setattr(user, key, value)
+            setattr(user, key, value)
         return user
 
     def delete_user(self, username: str) -> bool:
