@@ -6,8 +6,16 @@ T = TypeVar("T")
 
 
 def add_unique(items: List[T], item: T) -> None:
-    """Add an item to a list only if it is non-falsy and not already present."""
-    if item and item not in items:
+    """Add an item to a list only if it is not already present.
+
+    Raises:
+        ValueError: If item is None or an empty string.
+    """
+    if item is None:
+        raise ValueError("Cannot add None to the collection")
+    if isinstance(item, str) and item == "":
+        raise ValueError("Cannot add an empty string to the collection")
+    if item not in items:
         items.append(item)
 
 

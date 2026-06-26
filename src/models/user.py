@@ -65,7 +65,16 @@ class User:
 
     @classmethod
     def from_dict(cls, data: dict) -> "User":
-        """Create a User from a dictionary."""
+        """Create a User from a dictionary.
+
+        Raises:
+            KeyError: If required keys ('username', 'email') are missing.
+        """
+        missing = [k for k in ("username", "email") if k not in data]
+        if missing:
+            raise KeyError(
+                f"Missing required key(s) for User: {', '.join(missing)}"
+            )
         return cls(
             username=data["username"],
             email=data["email"],

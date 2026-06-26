@@ -145,10 +145,10 @@ class TestProductTags:
         product.add_tag("sale")
         assert product.tags.count("sale") == 1
 
-    def test_add_empty_tag(self):
+    def test_add_empty_tag_raises(self):
         product = Product(name="Widget", price=10.0, sku="W-001")
-        product.add_tag("")
-        assert "" not in product.tags
+        with pytest.raises(ValueError, match="Cannot add an empty string"):
+            product.add_tag("")
 
     def test_remove_tag(self):
         product = Product(name="Widget", price=10.0, sku="W-001", tags=["sale", "new"])

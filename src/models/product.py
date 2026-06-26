@@ -103,7 +103,16 @@ class Product:
 
     @classmethod
     def from_dict(cls, data: dict) -> "Product":
-        """Create a Product from a dictionary."""
+        """Create a Product from a dictionary.
+
+        Raises:
+            KeyError: If required keys ('name', 'price', 'sku') are missing.
+        """
+        missing = [k for k in ("name", "price", "sku") if k not in data]
+        if missing:
+            raise KeyError(
+                f"Missing required key(s) for Product: {', '.join(missing)}"
+            )
         return cls(
             name=data["name"],
             price=data["price"],
