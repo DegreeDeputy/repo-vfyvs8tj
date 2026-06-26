@@ -4,6 +4,9 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import List, Optional
 
+from src.utils.collections import add_unique, remove_if_present
+from src.utils.serialization import parse_datetime
+
 
 @dataclass
 class User:
@@ -34,13 +37,11 @@ class User:
 
     def add_role(self, role: str) -> None:
         """Add a role to the user."""
-        if role and role not in self.roles:
-            self.roles.append(role)
+        add_unique(self.roles, role)
 
     def remove_role(self, role: str) -> None:
         """Remove a role from the user."""
-        if role in self.roles:
-            self.roles.remove(role)
+        remove_if_present(self.roles, role)
 
     def deactivate(self) -> None:
         """Deactivate the user account."""
@@ -65,15 +66,12 @@ class User:
     @classmethod
     def from_dict(cls, data: dict) -> "User":
         """Create a User from a dictionary."""
-        created_at = data.get("created_at")
-        if isinstance(created_at, str):
-            created_at = datetime.fromisoformat(created_at)
         return cls(
             username=data["username"],
             email=data["email"],
             first_name=data.get("first_name", ""),
             last_name=data.get("last_name", ""),
             is_active=data.get("is_active", True),
-            created_at=created_at or datetime.now(),
+            created_at=parse_datetime(data.get("created_at")),
             roles=data.get("roles", []),
         )

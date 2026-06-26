@@ -4,6 +4,9 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Dict, List, Optional
 
+from src.utils.collections import add_unique, remove_if_present
+from src.utils.serialization import parse_datetime
+
 
 @dataclass
 class Product:
@@ -67,13 +70,11 @@ class Product:
 
     def add_tag(self, tag: str) -> None:
         """Add a tag to the product."""
-        if tag and tag not in self.tags:
-            self.tags.append(tag)
+        add_unique(self.tags, tag)
 
     def remove_tag(self, tag: str) -> None:
         """Remove a tag from the product."""
-        if tag in self.tags:
-            self.tags.remove(tag)
+        remove_if_present(self.tags, tag)
 
     def set_metadata(self, key: str, value: str) -> None:
         """Set a metadata key-value pair."""
@@ -103,9 +104,6 @@ class Product:
     @classmethod
     def from_dict(cls, data: dict) -> "Product":
         """Create a Product from a dictionary."""
-        created_at = data.get("created_at")
-        if isinstance(created_at, str):
-            created_at = datetime.fromisoformat(created_at)
         return cls(
             name=data["name"],
             price=data["price"],
@@ -115,6 +113,6 @@ class Product:
             category=data.get("category", ""),
             tags=data.get("tags", []),
             metadata=data.get("metadata", {}),
-            created_at=created_at or datetime.now(),
+            created_at=parse_datetime(data.get("created_at")),
             is_available=data.get("is_available", True),
         )

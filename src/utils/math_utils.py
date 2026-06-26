@@ -2,6 +2,8 @@
 
 from typing import List, Optional
 
+from src.utils.type_guards import require_type
+
 
 class MathUtils:
     """Collection of mathematical utilities."""
@@ -9,8 +11,7 @@ class MathUtils:
     @staticmethod
     def factorial(n: int) -> int:
         """Calculate the factorial of a non-negative integer."""
-        if not isinstance(n, int):
-            raise TypeError("Input must be an integer")
+        require_type(n, int)
         if n < 0:
             raise ValueError("Input must be non-negative")
         if n == 0:
@@ -23,8 +24,7 @@ class MathUtils:
     @staticmethod
     def fibonacci(n: int) -> List[int]:
         """Generate the first n Fibonacci numbers."""
-        if not isinstance(n, int):
-            raise TypeError("Input must be an integer")
+        require_type(n, int)
         if n < 0:
             raise ValueError("Input must be non-negative")
         if n == 0:
@@ -39,8 +39,7 @@ class MathUtils:
     @staticmethod
     def is_prime(n: int) -> bool:
         """Check if a number is prime."""
-        if not isinstance(n, int):
-            raise TypeError("Input must be an integer")
+        require_type(n, int)
         if n < 2:
             return False
         if n == 2:
@@ -55,8 +54,8 @@ class MathUtils:
     @staticmethod
     def gcd(a: int, b: int) -> int:
         """Calculate the greatest common divisor of two integers."""
-        if not isinstance(a, int) or not isinstance(b, int):
-            raise TypeError("Inputs must be integers")
+        require_type(a, int)
+        require_type(b, int)
         a, b = abs(a), abs(b)
         while b:
             a, b = b, a % b
@@ -65,8 +64,8 @@ class MathUtils:
     @staticmethod
     def lcm(a: int, b: int) -> int:
         """Calculate the least common multiple of two integers."""
-        if not isinstance(a, int) or not isinstance(b, int):
-            raise TypeError("Inputs must be integers")
+        require_type(a, int)
+        require_type(b, int)
         if a == 0 or b == 0:
             return 0
         return abs(a * b) // MathUtils.gcd(a, b)

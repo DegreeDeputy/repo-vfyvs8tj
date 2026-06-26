@@ -3,6 +3,8 @@
 import re
 from typing import Any, Optional
 
+from src.utils.type_guards import require_type
+
 
 class Validator:
     """Collection of validation utilities."""
@@ -16,23 +18,28 @@ class Validator:
     PHONE_PATTERN = re.compile(r"^\+?1?\d{9,15}$")
 
     @staticmethod
+    def _is_str(value: Any) -> bool:
+        """Check if value is a string, returning False otherwise."""
+        return isinstance(value, str)
+
+    @staticmethod
     def is_valid_email(email: str) -> bool:
         """Validate an email address format."""
-        if not isinstance(email, str):
+        if not Validator._is_str(email):
             return False
         return bool(Validator.EMAIL_PATTERN.match(email))
 
     @staticmethod
     def is_valid_url(url: str) -> bool:
         """Validate a URL format."""
-        if not isinstance(url, str):
+        if not Validator._is_str(url):
             return False
         return bool(Validator.URL_PATTERN.match(url))
 
     @staticmethod
     def is_valid_phone(phone: str) -> bool:
         """Validate a phone number format."""
-        if not isinstance(phone, str):
+        if not Validator._is_str(phone):
             return False
         cleaned = phone.replace(" ", "").replace("-", "").replace("(", "").replace(")", "")
         return bool(Validator.PHONE_PATTERN.match(cleaned))
@@ -40,7 +47,7 @@ class Validator:
     @staticmethod
     def is_strong_password(password: str, min_length: int = 8) -> bool:
         """Check if a password meets strength requirements."""
-        if not isinstance(password, str):
+        if not Validator._is_str(password):
             return False
         if len(password) < min_length:
             return False
@@ -53,7 +60,7 @@ class Validator:
     @staticmethod
     def is_valid_username(username: str, min_length: int = 3, max_length: int = 20) -> bool:
         """Validate a username (alphanumeric and underscores only)."""
-        if not isinstance(username, str):
+        if not Validator._is_str(username):
             return False
         if not (min_length <= len(username) <= max_length):
             return False
@@ -62,7 +69,7 @@ class Validator:
     @staticmethod
     def is_valid_ip(ip: str) -> bool:
         """Validate an IPv4 address."""
-        if not isinstance(ip, str):
+        if not Validator._is_str(ip):
             return False
         parts = ip.split(".")
         if len(parts) != 4:
@@ -94,8 +101,7 @@ class Validator:
     @staticmethod
     def sanitize_input(text: str, max_length: Optional[int] = None) -> str:
         """Sanitize user input by stripping whitespace and optionally truncating."""
-        if not isinstance(text, str):
-            raise TypeError("Input must be a string")
+        require_type(text, str)
         result = text.strip()
         if max_length is not None and len(result) > max_length:
             result = result[:max_length]
